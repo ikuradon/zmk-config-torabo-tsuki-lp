@@ -41,6 +41,9 @@ snippet の一覧は [snippets/README.md](snippets/README.md) を参照してく
   一度つながったあとは、ドングルが止まっても（PC のスリープなど）BLE には切り替わりません。
   待ち時間は `CONFIG_TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS`（ミリ秒、既定 10000）で、
   `CONFIG_TSUKI_BOOT_BLE_FALLBACK=n` で無効にできます。
+  ディープスリープからの復帰（キーを押して起きたとき）は電源投入とみなさず、フォールバックしません
+  （PC とドングルがまだ寝ていても BLE に落ちないため）。ドングルが無い場所で復帰したときは、
+  電源スイッチを入れ直すと BLE にフォールバックします。
 - BLE モードでは、右手側（split central）が USB（`CONFIG_ZMK_USB=y`）または BLE で PC につながります。
   出力先は `&out OUT_USB` / `&out OUT_BLE` で選びます。
 

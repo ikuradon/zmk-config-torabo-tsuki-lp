@@ -2,6 +2,7 @@ config TSUKI_BOOT_BLE_FALLBACK
   bool "Switch to BLE at boot when no nemu-link 2.4GHz link comes up"
   depends on ZMK_NEMU_LINK_MODE_SWITCH && ZMK_NEMU_LINK_BOOT_ESB
   default y
+  select HWINFO
   help
     A keyboard half that starts in 2.4GHz mode switches itself to BLE when its
     link to the nemu-link dongle has not come up once within
@@ -9,12 +10,25 @@ config TSUKI_BOOT_BLE_FALLBACK
     own. Once the link has come up, nothing happens for the rest of the boot,
     even if the dongle goes away later.
 
+    Waking from deep sleep (ZMK_SLEEP) resets the chip but does not arm the
+    fallback, unless TSUKI_BOOT_BLE_FALLBACK_ON_WAKE is set.
+
 config TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS
   int "Time after power-on to wait for the 2.4GHz link (ms)"
   depends on TSUKI_BOOT_BLE_FALLBACK
   range 2000 600000
   default 10000
   help
-    nemu-link searches fast for ZMK_NEMU_LINK_SEARCH_FAST_MS (5000 ms by
-    default) after it starts, then only every ZMK_NEMU_LINK_SEARCH_INTERVAL_MS.
-    Keep this above the fast search time so a present dongle is found first.
+    Counted from boot. 2.4GHz starts about 0.4 s (left) to 1.4 s (right
+    central) after boot, then nemu-link searches fast for
+    ZMK_NEMU_LINK_SEARCH_FAST_MS (5000 ms by default) and after that only every
+    ZMK_NEMU_LINK_SEARCH_INTERVAL_MS. Keep this at least about 2 s above the
+    fast search time so a present dongle is found first.
+
+config TSUKI_BOOT_BLE_FALLBACK_ON_WAKE
+  bool "Also arm the BLE fallback after waking from deep sleep"
+  depends on TSUKI_BOOT_BLE_FALLBACK
+  help
+    By default only a power-on or other non-wake reset arms the fallback, so a
+    keyboard woken while the PC (and with it the dongle) is still asleep stays
+    in 2.4GHz mode. Without a dongle it then needs a power cycle to reach BLE.
