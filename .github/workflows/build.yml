@@ -1,0 +1,22 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Every Monday 06:00 JST, after ikuradon/zmk's track-nemu-link run.
+    - cron: "0 21 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-firmware.yml
+    with:
+      config-ref: ${{ github.sha }}
