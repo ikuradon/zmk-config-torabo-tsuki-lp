@@ -9,17 +9,24 @@
  * never came up by the deadline and the half is still in 2.4GHz mode, it asks
  * nemu-link to switch this half alone to BLE.
  *
- * Only the public API in <zmk/nemu_link/control.h> is used:
+ * Waking from ZMK deep sleep resets the chip, but it is not a power-on: the PC
+ * may still be asleep with the dongle stopped. Unless
+ * CONFIG_TSUKI_BOOT_BLE_FALLBACK_ON_WAKE is set, the fallback is not armed when
+ * the reset cause is a low-power wake.
+ *
+ * From nemu-link, only the public API in <zmk/nemu_link/control.h> is used:
  * - zmk_nemu_link_debug_state(): link state bits, read-only.
  * - zmk_nemu_link_owns_radio(): true while this half is in (or entering) 2.4GHz mode.
  * - zmk_nemu_link_request_mode(false): switch this half to BLE. On a mode-switch
  *   keyboard this is what `&nl_mode 0` ends up calling for the local half.
+ * From Zephyr: hwinfo_get_reset_cause() and hwinfo_clear_reset_cause().
  */
 
 #include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
 
+#include <zephyr/drivers/hwinfo.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -95,10 +102,27 @@ static void fallback_work_handler(struct k_work *work) {
     LOG_ERR("BLE fallback request failed: %d", err);
     return;
   }
-  LOG_INF("BLE fallback requested");
+  /* The switch itself runs on nemu-link's mode queue; its result is logged there. */
+  LOG_INF("BLE mode requested");
+}
+
+static bool woke_from_deep_sleep(void) {
+  uint32_t cause = 0;
+
+  if (hwinfo_get_reset_cause(&cause)) {
+    return false;
+  }
+  /* The cause register accumulates until cleared; clear it so the next boot reads its own cause. */
+  hwinfo_clear_reset_cause();
+  LOG_INF("Reset cause 0x%08x", cause);
+  return (cause & RESET_LOW_POWER_WAKE) != 0;
 }
 
 static int boot_fallback_init(void) {
+  if (!IS_ENABLED(CONFIG_TSUKI_BOOT_BLE_FALLBACK_ON_WAKE) && woke_from_deep_sleep()) {
+    LOG_INF("Woke from deep sleep; boot BLE fallback not armed");
+    return 0;
+  }
   LOG_INF(
       "Boot BLE fallback armed: BLE after %d ms without a 2.4GHz link",
       CONFIG_TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS);
