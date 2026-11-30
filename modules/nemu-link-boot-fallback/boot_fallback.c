@@ -51,11 +51,14 @@ LOG_MODULE_REGISTER(tsuki_boot_fallback, LOG_LEVEL_INF);
  * moving the pin: a wrong reading either drops a connected half to BLE or stops
  * the fallback.
  *   bit 0     the 2.4GHz link worker is enabled
+ *   bit 2     the link start is waiting for local USB readiness (start_pending,
+ *             CONFIG_ZMK_NEMU_LINK_PERIPHERAL_WAIT_USB)
  *   bits 5-6  enum nemu_link_link_peripheral_phase
  *             (0 HELLO, 1 SYNCING, 2 UP, 3 LOST)
  * UP means the dongle acknowledged an authenticated state report.
  */
 #define LINK_ENABLED_BIT BIT(0)
+#define LINK_START_PENDING_BIT BIT(2)
 #define LINK_PHASE_SHIFT 5
 #define LINK_PHASE_MASK 0x03
 #define LINK_PHASE_UP 2
@@ -64,12 +67,9 @@ LOG_MODULE_REGISTER(tsuki_boot_fallback, LOG_LEVEL_INF);
 #define RETRY_MS 500
 #define RETRY_LIMIT 20
 
-static int retries;
+static int settle_retries;
+static int busy_retries;
 static bool fallback_announced;
-
-static bool link_enabled(void) {
-  return zmk_nemu_link_debug_state() & LINK_ENABLED_BIT;
-}
 
 static bool link_up(void) {
   uint8_t state = zmk_nemu_link_debug_state();
@@ -100,21 +100,32 @@ static void fallback_work_handler(struct k_work *work) {
     return;
   }
 
-  if (!link_enabled()) {
+  uint8_t state = zmk_nemu_link_debug_state();
+
+  if (!(state & LINK_ENABLED_BIT)) {
     /*
-     * 2.4GHz owns the radio but its link worker is not running: a mode change
-     * is still settling, or nemu-link's boot switch to 2.4GHz failed. In the
-     * failed case nemu-link keeps BLE stopped, request_mode(false) returns 0
-     * without doing anything, and no public API resumes BLE.
+     * 2.4GHz owns the radio but its link worker is not running. Either a mode
+     * change is still settling, the link start is still waiting for local USB
+     * (start_pending), or nemu-link's boot switch to 2.4GHz failed. Give it
+     * time to settle first.
      */
-    if (retries < RETRY_LIMIT) {
-      retries++;
+    if (settle_retries < RETRY_LIMIT) {
+      settle_retries++;
       k_work_reschedule(&fallback_work, K_MSEC(RETRY_MS));
       return;
     }
-    LOG_ERR("2.4GHz did not start at boot and BLE cannot be resumed from here; power-cycle "
-            "this half");
-    return;
+    /*
+     * Still waiting for USB: nemu-link has 2.4GHz selected (esb_active), so
+     * request_mode(false) cancels the pending start and resumes BLE. Only a
+     * failed switch, where nemu-link keeps BLE stopped and request_mode(false)
+     * does nothing, is left for a power cycle; no public API resumes BLE there.
+     */
+    if (!(state & LINK_START_PENDING_BIT)) {
+      LOG_ERR("2.4GHz did not start at boot and BLE cannot be resumed from here; power-cycle "
+              "this half");
+      return;
+    }
+    LOG_WRN("2.4GHz start still waiting for USB; switching to BLE");
   }
 
   if (!fallback_announced) {
@@ -125,10 +136,10 @@ static void fallback_work_handler(struct k_work *work) {
   }
   int err = zmk_nemu_link_request_mode(false);
 
-  if (err == -EBUSY && retries < RETRY_LIMIT) {
+  if (err == -EBUSY && busy_retries < RETRY_LIMIT) {
     /* Another mode change is in flight. Look again shortly; the link may still come up. */
-    retries++;
-    LOG_WRN("Mode change busy; retry %d/%d", retries, RETRY_LIMIT);
+    busy_retries++;
+    LOG_WRN("Mode change busy; retry %d/%d", busy_retries, RETRY_LIMIT);
     k_work_reschedule(&fallback_work, K_MSEC(RETRY_MS));
     return;
   }
