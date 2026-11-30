@@ -1,0 +1,168 @@
+# Reusable firmware build, adapted from zmkfirmware/zmk's build-user-config.yml (MIT).
+# Called by build.yml in this repository, and by ikuradon/zmk's track-nemu-link
+# workflow to test a rebased ZMK candidate before it is published.
+name: Build firmware
+
+on:
+  workflow_call:
+    inputs:
+      config-ref:
+        description: Ref of ikuradon/zmk-config-torabo-tsuki-lp to build (default branch if empty).
+        default: ""
+        required: false
+        type: string
+      zmk-revision:
+        description: Override the zmk project revision in config/west.yml (branch, tag or SHA).
+        default: ""
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CONFIG_REPOSITORY: ikuradon/zmk-config-torabo-tsuki-lp
+
+jobs:
+  matrix:
+    name: Read build matrix
+    runs-on: ubuntu-24.04
+    outputs:
+      build-matrix: ${{ steps.fetch.outputs.build-matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.CONFIG_REPOSITORY }}
+          ref: ${{ inputs.config-ref }}
+          persist-credentials: false
+
+      - name: Read build.yaml
+        id: fetch
+        run: |
+          matrix="$(yq -o=json -I=0 build.yaml)"
+          echo "${matrix}"
+          echo "build-matrix=${matrix}" >> "${GITHUB_OUTPUT}"
+
+  build:
+    name: Build ${{ matrix.artifact-name }}
+    runs-on: ubuntu-24.04
+    needs: matrix
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.matrix.outputs.build-matrix) }}
+    env:
+      BASE_DIR: /tmp/zmk-config
+      BUILD_DIR: /tmp/zmk-build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.CONFIG_REPOSITORY }}
+          ref: ${{ inputs.config-ref }}
+          persist-credentials: false
+
+      - name: Prepare workspace
+        run: |
+          mkdir -p "${BASE_DIR}"
+          cp -R config "${BASE_DIR}/config"
+
+      - name: Override ZMK revision
+        if: inputs.zmk-revision != ''
+        env:
+          ZMK_REVISION: ${{ inputs.zmk-revision }}
+        shell: python3 {0}
+        run: |
+          import os
+          import yaml
+
+          path = os.path.join(os.environ["BASE_DIR"], "config", "west.yml")
+          with open(path, encoding="utf-8") as f:
+            manifest = yaml.safe_load(f)
+          projects = [p for p in manifest["manifest"]["projects"] if p["name"] == "zmk"]
+          if len(projects) != 1:
+            raise SystemExit("config/west.yml must define exactly one zmk project")
+          projects[0]["revision"] = os.environ["ZMK_REVISION"]
+          with open(path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(manifest, f, sort_keys=False)
+          print(f"zmk revision -> {os.environ['ZMK_REVISION']}")
+
+      - name: Cache west modules
+        uses: actions/cache@v6
+        continue-on-error: true
+        with:
+          path: |
+            ${{ env.BASE_DIR }}/modules/
+            ${{ env.BASE_DIR }}/tools/
+            ${{ env.BASE_DIR }}/zephyr/
+            ${{ env.BASE_DIR }}/bootloader/
+            ${{ env.BASE_DIR }}/zmk/
+          key: west-${{ hashFiles('config/west.yml') }}-${{ inputs.zmk-revision }}
+          restore-keys: |
+            west-${{ hashFiles('config/west.yml') }}-
+            west-
+
+      - name: West init and update
+        working-directory: ${{ env.BASE_DIR }}
+        run: |
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+          echo "ZMK revision: $(git -C zmk rev-parse HEAD)"
+
+      - name: West build
+        working-directory: ${{ env.BASE_DIR }}
+        env:
+          BOARD: ${{ matrix.board }}
+          SHIELD: ${{ matrix.shield }}
+          SNIPPETS: ${{ matrix.snippet }}
+          CMAKE_ARGS: ${{ matrix.cmake-args }}
+        shell: bash
+        run: |
+          set -euxo pipefail
+          west_args=(-s zmk/app -d "${BUILD_DIR}" -b "${BOARD}")
+          for s in ${SNIPPETS}; do
+            west_args+=(-S "${s}")
+          done
+          cmake_args=("-DZMK_CONFIG=${BASE_DIR}/config" "-DZMK_EXTRA_MODULES=${GITHUB_WORKSPACE}")
+          if [ -n "${SHIELD}" ]; then
+            cmake_args+=("-DSHIELD=${SHIELD}")
+          fi
+          for a in ${CMAKE_ARGS}; do
+            cmake_args+=("${a}")
+          done
+          west build "${west_args[@]}" -- "${cmake_args[@]}"
+
+      - name: Show Kconfig
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f "${BUILD_DIR}/zephyr/.config" ]; then
+            grep -v -e "^#" -e "^$" "${BUILD_DIR}/zephyr/.config" | sort
+          fi
+
+      - name: Collect firmware
+        env:
+          ARTIFACT_NAME: ${{ matrix.artifact-name }}
+        run: |
+          mkdir -p "${BUILD_DIR}/artifacts"
+          cp "${BUILD_DIR}/zephyr/zmk.uf2" "${BUILD_DIR}/artifacts/${ARTIFACT_NAME}.uf2"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact-name }}
+          path: ${{ env.BUILD_DIR }}/artifacts/${{ matrix.artifact-name }}.uf2
+          if-no-files-found: error
+
+  merge:
+    name: Merge firmware
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - name: Merge artifacts
+        uses: actions/upload-artifact/merge@v7
+        with:
+          name: firmware
+          pattern: torabo_tsuki_lp_*

@@ -1,0 +1,42 @@
+# torabo-tsuki LP: right trackball + left mini trackpad, connected via nemu-link.
+# Based on the "右トラボ構成" of sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp
+# (nemu-link branch) with the trackpad-mini lines enabled.
+include:
+  # Left half: peripheral with the mini trackpad.
+  - board: bmp_boost
+    shield: torabo_tsuki_lp_left
+    snippet: >-
+      studio-rpc-usb-uart
+      hardware-trackpad-mini input-path-trackpad-mini-send-from-left
+    cmake-args: >-
+      -DCONFIG_ZMK_NEMU_LINK_PERIPHERAL_ID=0
+    artifact-name: torabo_tsuki_lp_left_peripheral_nemu_link
+
+  # Right half: central with the trackball.
+  - board: bmp_boost
+    shield: torabo_tsuki_lp_right
+    snippet: >-
+      studio-rpc-usb-uart split-central dynamic-settings
+      hardware-trackball input-path-trackball-local-right settings-trackball-right settings-paw3222-right
+      input-path-trackpad-mini-receive-from-left settings-trackpad-mini-left
+    cmake-args: >-
+      -DCONFIG_ZMK_NEMU_LINK_PERIPHERAL_ID=1
+      -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=y
+    artifact-name: torabo_tsuki_lp_right_central_nemu_link
+
+  # nemu-link dongle.
+  - board: nemu-link-dongle
+    snippet: >-
+      studio-rpc-usb-uart dynamic-settings
+      input-path-trackball-receive-from-right settings-trackball-right
+      input-path-trackpad-mini-receive-from-left settings-trackpad-mini-left
+    artifact-name: torabo_tsuki_lp_nemu_link_dongle_right_trackball
+
+  # Settings reset (clears stored settings and pairing; flash, then reflash the firmware).
+  - board: bmp_boost
+    shield: settings_reset
+    artifact-name: torabo_tsuki_lp_settings_reset
+
+  - board: nemu-link-dongle
+    shield: settings_reset
+    artifact-name: torabo_tsuki_lp_nemu_link_dongle_settings_reset
