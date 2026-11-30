@@ -63,4 +63,5 @@ C は clang-format、YAML / JSON / Markdown は Prettier で整形します。
 から取り込み、インデントの整形、`build.yaml` の構成の絞り込み、`config/west.yml` の `zmk` の参照先の変更を加えたものです。
 
 上流と同じく [GNU General Public License v3.0](LICENSE) で配布します。
-`.github/workflows/build-firmware.yml` は zmkfirmware/zmk の `build-user-config.yml`（MIT License）を元にしています。
+`.github/workflows/build-firmware.yml` は zmkfirmware/zmk の `build-user-config.yml` を元にしています。
+この部分は MIT License（Copyright (c) 2020 The ZMK Contributors）で、全文を [LICENSES/MIT-zmk.txt](LICENSES/MIT-zmk.txt) に同梱しています。

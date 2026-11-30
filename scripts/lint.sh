@@ -38,7 +38,7 @@ npx --yes prettier@3.10.1 --check "${prettier_files[@]}"
 echo "== yamllint"
 uvx yamllint@1.38.0 --strict .
 echo "== actionlint"
-uvx --from actionlint-py@1.7.12.25 actionlint
+uvx --from actionlint-py@1.7.12.25 --with shellcheck-py actionlint
 echo "== shellcheck"
 uvx --from shellcheck-py shellcheck scripts/*.sh
 echo "== editorconfig-checker"
