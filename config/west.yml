@@ -11,9 +11,12 @@ manifest:
       url: https://github.com/ikuradon/zmk
       revision: nemu-link
       import: app/west.yml
+    # Pinned: modules/nemu-link-boot-fallback reads zmk_nemu_link_debug_state()
+    # bits as laid out at this commit (zmk-v0.4 branch). Before moving the pin,
+    # re-check the bit layout (see boot_fallback.c and README).
     - name: zmk-feature-nemu-link
       url: https://github.com/sekigon-gonnoc/zmk-feature-nemu-link
-      revision: zmk-v0.4
+      revision: 7472dd0668181c3fcab82f82c7973f737f4637a5
       import: config/west.yml
     - name: zmk-feature-dynamic-settings
       remote: sekigon-gonnoc

@@ -47,8 +47,30 @@ snippet の一覧は [snippets/README.md](snippets/README.md) を参照してく
 - BLE モードでは、右手側（split central）が USB（`CONFIG_ZMK_USB=y`）または BLE で PC につながります。
   出力先は `&out OUT_USB` / `&out OUT_BLE` で選びます。
 
+### 片側だけ BLE になったとき
+
+左右の電源を入れた時刻やドングルとの距離がずれると、片側だけが BLE になり、もう片側は 2.4GHz のままになることがあります。
+この状態では左右がつながらず、layer 3 の切替キー（右親指と左手）も使えません。
+
+- **2.4GHz にそろえる**: ドングルを起こします（PC を起こしてドングルを挿したままにする）。そのうえで、BLE になった側だけ電源を入れ直します。
+  入れ直した側は 2.4GHz で起動し、ドングルにつながります。
+- **BLE にそろえる**: ドングルを PC から外し、左右両方の電源を入れ直します。10 秒後に両方とも BLE に切り替わり、左右がつながります。
+
+### 制限
+
+- 起動時の 2.4GHz への切り替えそのものに nemu-link 側で失敗すると、その半分は BLE も止まったままになり、
+  自動フォールバックでも `&nl_mode` でも BLE に戻せません（nemu-link の公開 API にこの状態から BLE を再開する手段がないため）。
+  電源を入れ直してください。フォールバックはこの状態を見分けてログ（`2.4GHz did not start at boot ...`）を出し、何もしません。
+
+### 実装と nemu-link の版
+
 自動フォールバックは [modules/nemu-link-boot-fallback](modules/nemu-link-boot-fallback) にある
 このリポジトリ独自のコードで、zmk-feature-nemu-link の公開ヘッダー `<zmk/nemu_link/control.h>` の関数だけを呼びます。
+リンクがつながったかどうかは `zmk_nemu_link_debug_state()` のビットで判断しています。
+このビットの並びは公開ヘッダーでは決まっておらず、確認したコミットの実装から読んだものです。
+そのため [config/west.yml](config/west.yml) で zmk-feature-nemu-link を確認済みのコミット `7472dd0` に固定しています。
+固定を動かすときは、上流の `src/link/link_esb.c` の `zmk_nemu_link_debug_state()` と
+`include/zmk/nemu_link/link.h` の phase の定義を読み、`boot_fallback.c` のビットの読み方が合っているか確認し直してください。
 
 ## ZMK の版
 
