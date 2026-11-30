@@ -65,6 +65,7 @@ LOG_MODULE_REGISTER(tsuki_boot_fallback, LOG_LEVEL_INF);
 #define RETRY_LIMIT 20
 
 static int retries;
+static bool fallback_announced;
 
 static bool link_enabled(void) {
   return zmk_nemu_link_debug_state() & LINK_ENABLED_BIT;
@@ -116,7 +117,8 @@ static void fallback_work_handler(struct k_work *work) {
     return;
   }
 
-  if (retries == 0) {
+  if (!fallback_announced) {
+    fallback_announced = true;
     LOG_WRN(
         "No 2.4GHz link within %d ms of boot; switching this half to BLE",
         CONFIG_TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS);
