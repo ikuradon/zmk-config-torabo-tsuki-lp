@@ -115,22 +115,23 @@ jobs:
       - name: West build
         working-directory: ${{ env.BASE_DIR }}
         env:
-          BOARD: ${{ matrix.board }}
-          SHIELD: ${{ matrix.shield }}
-          SNIPPETS: ${{ matrix.snippet }}
-          CMAKE_ARGS: ${{ matrix.cmake-args }}
+          # Not BOARD/SHIELD: Zephyr reads those from the environment.
+          MATRIX_BOARD: ${{ matrix.board }}
+          MATRIX_SHIELD: ${{ matrix.shield }}
+          MATRIX_SNIPPETS: ${{ matrix.snippet }}
+          MATRIX_CMAKE_ARGS: ${{ matrix.cmake-args }}
         shell: bash
         run: |
           set -euxo pipefail
-          west_args=(-s zmk/app -d "${BUILD_DIR}" -b "${BOARD}")
-          for s in ${SNIPPETS}; do
+          west_args=(-s zmk/app -d "${BUILD_DIR}" -b "${MATRIX_BOARD}")
+          for s in ${MATRIX_SNIPPETS}; do
             west_args+=(-S "${s}")
           done
           cmake_args=("-DZMK_CONFIG=${BASE_DIR}/config" "-DZMK_EXTRA_MODULES=${GITHUB_WORKSPACE}")
-          if [ -n "${SHIELD}" ]; then
-            cmake_args+=("-DSHIELD=${SHIELD}")
+          if [ -n "${MATRIX_SHIELD}" ]; then
+            cmake_args+=("-DSHIELD=${MATRIX_SHIELD}")
           fi
-          for a in ${CMAKE_ARGS}; do
+          for a in ${MATRIX_CMAKE_ARGS}; do
             cmake_args+=("${a}")
           done
           west build "${west_args[@]}" -- "${cmake_args[@]}"
