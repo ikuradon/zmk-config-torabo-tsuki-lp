@@ -28,6 +28,25 @@ Actions の Build ワークフローの成果物（`firmware` にまとめたも
 
 snippet の一覧は [snippets/README.md](snippets/README.md) を参照してください。
 
+## 接続モード
+
+左右は電源を入れると nemu-link の 2.4GHz モードで起動し、それぞれドングルとつながります
+（`CONFIG_ZMK_NEMU_LINK_BOOT_ESB=y`）。
+
+- **BLE / 2.4GHz の切り替え**: layer 3（右親指の `&lt 3 ENTER` を押している間）で、
+  `&out OUT_USB` の真下（layer 0 の左 Alt の位置）を押すと `&nl_mode 2` で BLE と 2.4GHz を切り替えます。
+  2.4GHz 中はドングルが、BLE 中は右手側が、左右両方をまとめて切り替えます。
+- **起動時の自動 BLE フォールバック**: 電源投入から 10 秒以内にドングルとの 2.4GHz リンクが
+  一度もつながらなかった半分は、自動で BLE モードに切り替わります。左右は別々に判断します。
+  一度つながったあとは、ドングルが止まっても（PC のスリープなど）BLE には切り替わりません。
+  待ち時間は `CONFIG_TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS`（ミリ秒、既定 10000）で、
+  `CONFIG_TSUKI_BOOT_BLE_FALLBACK=n` で無効にできます。
+- BLE モードでは、右手側（split central）が USB（`CONFIG_ZMK_USB=y`）または BLE で PC につながります。
+  出力先は `&out OUT_USB` / `&out OUT_BLE` で選びます。
+
+自動フォールバックは [modules/nemu-link-boot-fallback](modules/nemu-link-boot-fallback) にある
+このリポジトリ独自のコードで、zmk-feature-nemu-link の公開ヘッダー `<zmk/nemu_link/control.h>` の関数だけを呼びます。
+
 ## ZMK の版
 
 [config/west.yml](config/west.yml) の `zmk` は
@@ -60,7 +79,9 @@ C は clang-format、YAML / JSON / Markdown は Prettier で整形します。
 [sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp](https://github.com/sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp)
 の `nemu-link` ブランチ（コミット
 [`3386d16`](https://github.com/sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp/commit/3386d166dbaca357d57fae332dd121bba7a821b9)）
-から取り込み、インデントの整形、`build.yaml` の構成の絞り込み、`config/west.yml` の `zmk` の参照先の変更を加えたものです。
+から取り込み、インデントの整形、`build.yaml` の構成の絞り込み、`config/west.yml` の `zmk` の参照先の変更、
+左右の `.conf` と `config/keymap.keymap` の接続モードまわりの変更を加えたものです。
+`modules/`、`Kconfig` はこのリポジトリで書いたものです。
 
 上流と同じく [GNU General Public License v3.0](LICENSE) で配布します。
 `.github/workflows/build-firmware.yml` は zmkfirmware/zmk の `build-user-config.yml` を元にしています。
