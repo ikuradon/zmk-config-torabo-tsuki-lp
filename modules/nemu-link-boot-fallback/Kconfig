@@ -1,0 +1,20 @@
+config TSUKI_BOOT_BLE_FALLBACK
+  bool "Switch to BLE at boot when no nemu-link 2.4GHz link comes up"
+  depends on ZMK_NEMU_LINK_MODE_SWITCH && ZMK_NEMU_LINK_BOOT_ESB
+  default y
+  help
+    A keyboard half that starts in 2.4GHz mode switches itself to BLE when its
+    link to the nemu-link dongle has not come up once within
+    TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS of power-on. Each half decides on its
+    own. Once the link has come up, nothing happens for the rest of the boot,
+    even if the dongle goes away later.
+
+config TSUKI_BOOT_BLE_FALLBACK_TIMEOUT_MS
+  int "Time after power-on to wait for the 2.4GHz link (ms)"
+  depends on TSUKI_BOOT_BLE_FALLBACK
+  range 2000 600000
+  default 10000
+  help
+    nemu-link searches fast for ZMK_NEMU_LINK_SEARCH_FAST_MS (5000 ms by
+    default) after it starts, then only every ZMK_NEMU_LINK_SEARCH_INTERVAL_MS.
+    Keep this above the fast search time so a present dongle is found first.
