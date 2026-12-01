@@ -6,14 +6,46 @@
     compatible = "sekigon,dynamic-macro-manager";
   };
 
+  /*
+   * Runtime combos (dynamic-combo; static ZMK combos are rejected at build
+   * time). Key positions use the L layout numbering of config/keymap.keymap.
+   * Layer masks are bit masks of layer numbers.
+   */
+
+  /* Layer 3: V + B (BLE output + next BT profile) clears the current BT profile. */
   bt_clear: bt_clear {
     compatible = "sekigon,dynamic-combo-slot";
     slot-index = <0>;
     target-role = "keyboard-left";
-    default-key-positions = <28 29>;
+    default-key-positions = <42 43>;
     default-timeout-ms = <50>;
-    default-layer-mask = <4>;
+    default-layer-mask = <0x8>;
     default-binding = <&bt BT_CLR>;
     default-release-mode = <0>;
+  };
+
+  /* Layers 0 and 1: Q + W is Esc (top left, like a 109 keyboard). */
+  combo_esc: combo_esc {
+    compatible = "sekigon,dynamic-combo-slot";
+    slot-index = <1>;
+    target-role = "keyboard-left";
+    default-key-positions = <13 14>;
+    default-timeout-ms = <40>;
+    default-layer-mask = <0x3>;
+    default-binding = <&kp ESC>;
+    default-release-mode = <0>;
+  };
+
+  /*
+   * Runtime tap dance: switching between 2.4GHz and BLE needs a double tap,
+   * a single tap does nothing. Used on layer 3 in config/keymap.keymap.
+   */
+  td_nl_mode: td_nl_mode {
+    compatible = "sekigon,dynamic-behavior-tap-dance";
+    #binding-cells = <0>;
+    slot-index = <0>;
+    target-role = "keyboard-left";
+    default-term-ms = <200>;
+    default-double-tap = <&nl_mode 2>;
   };
 };

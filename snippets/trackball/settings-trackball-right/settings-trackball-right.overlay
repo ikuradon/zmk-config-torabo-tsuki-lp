@@ -6,6 +6,13 @@
     #input-processor-cells = <0>;
     status = "okay";
     encoder-sensor-indices = <0 1>;
+    /*
+     * Auto mouse layer (layer 1) for the trackball only. These are the
+     * defaults; values saved from nemu-link Studio take precedence.
+     */
+    aml-enabled;
+    aml-timeout-ms = <700>;
+    aml-delay-ms = <300>;
   };
 
   DYNAMIC_INPUT_PROCESSOR_POINTER_SETTINGS(

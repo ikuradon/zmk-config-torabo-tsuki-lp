@@ -5,3 +5,4 @@ if(CONFIG_SHIELD_TORABO_TSUKI_LP_LEFT OR CONFIG_SHIELD_TORABO_TSUKI_LP_RIGHT)
 endif()
 
 add_subdirectory(modules/nemu-link-boot-fallback)
+add_subdirectory(modules/layout-shift-default-on)

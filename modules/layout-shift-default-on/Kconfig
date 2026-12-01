@@ -1,0 +1,11 @@
+config TSUKI_LAYOUT_SHIFT_DEFAULT_ON
+  bool "Turn the zmk-layout-shift US to JIS map on at boot"
+  default y
+  depends on LAYOUT_SHIFT
+  depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+  help
+    zmk-layout-shift starts with every layout map off. This turns the
+    US to JIS map on at boot, so that &kp sends the keys that give the
+    named US character on a PC set to the Japanese (JIS/109) layout.
+    Built only where zmk-layout-shift itself is built (the dongle and the
+    split central).
