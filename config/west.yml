@@ -4,6 +4,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: sekigon-gonnoc
       url-base: https://github.com/sekigon-gonnoc
+    - name: kot149
+      url-base: https://github.com/kot149
   projects:
     # sekigon-gonnoc/zmk v0.4+nemu-link rebased onto zmkfirmware/zmk main.
     # ikuradon/zmk's track-nemu-link workflow refreshes this branch weekly.
@@ -56,5 +58,11 @@ manifest:
       revision: dynamic-setting
     - name: zmk-driver-nemu-link-mic
       remote: sekigon-gonnoc
+    # US -> JIS keycode conversion for &kp (MIT). Pinned: the keymap repoints
+    # &kp at this module's key press behavior, and
+    # modules/layout-shift-default-on calls its layout_shift_map_update().
+    - name: zmk-layout-shift
+      remote: kot149
+      revision: f9ea0302d2796b4dd2f8932cf8f2979bb2d8a558
   self:
     path: config

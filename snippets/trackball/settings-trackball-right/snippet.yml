@@ -2,3 +2,5 @@ name: settings-trackball-right
 append:
   EXTRA_DTC_OVERLAY_FILE: settings-trackball-right.overlay
   EXTRA_CONF_FILE: settings-trackball-right.conf
+  # Lets the keymap reference &dynamic_processor_right (ball scroll key).
+  DTS_EXTRA_CPPFLAGS: -DTORABO_TSUKI_LP_TRACKBALL_RIGHT_SETTINGS

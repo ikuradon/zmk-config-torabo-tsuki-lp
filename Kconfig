@@ -1,1 +1,2 @@
 rsource "modules/nemu-link-boot-fallback/Kconfig"
+rsource "modules/layout-shift-default-on/Kconfig"
