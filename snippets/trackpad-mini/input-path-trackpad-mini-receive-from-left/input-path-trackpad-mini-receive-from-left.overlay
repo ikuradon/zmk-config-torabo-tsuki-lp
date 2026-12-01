@@ -16,7 +16,13 @@
     compatible = "zmk,input-listener";
     device = <&pointing_device_trackpad_mini_left_split>;
     status = "okay";
-    input-processors = <&zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
+    /*
+     * The left mini trackpad only scrolls. zip_button_behaviors maps the
+     * driver's tap clicks (BTN_0/1/2) to &none and stops them, so a tap never
+     * becomes a mouse button press (or one that is never released).
+     */
+    input-processors = <&zip_button_behaviors
+                        &zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
                         &dynamic_processor_trackpad_mini_left>;
   };
 };

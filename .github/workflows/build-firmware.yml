@@ -150,12 +150,16 @@ jobs:
         run: |
           mkdir -p "${BUILD_DIR}/artifacts"
           cp "${BUILD_DIR}/zephyr/zmk.uf2" "${BUILD_DIR}/artifacts/${ARTIFACT_NAME}.uf2"
+          # The firmware contains zmk-layout-shift (MIT); ship its license with it.
+          cp "${BASE_DIR}/zmk-layout-shift/LICENSE" "${BUILD_DIR}/artifacts/LICENSE-zmk-layout-shift.txt"
 
       - name: Upload firmware
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact-name }}
-          path: ${{ env.BUILD_DIR }}/artifacts/${{ matrix.artifact-name }}.uf2
+          path: |
+            ${{ env.BUILD_DIR }}/artifacts/${{ matrix.artifact-name }}.uf2
+            ${{ env.BUILD_DIR }}/artifacts/LICENSE-zmk-layout-shift.txt
           if-no-files-found: error
 
   merge:

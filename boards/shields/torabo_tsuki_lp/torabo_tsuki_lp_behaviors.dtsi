@@ -8,28 +8,32 @@
 
   /*
    * Runtime combos (dynamic-combo; static ZMK combos are rejected at build
-   * time). Key positions use the L layout numbering of config/keymap.keymap.
-   * Layer masks are bit masks of layer numbers.
+   * time). dynamic-combo compares these positions with the positions of the
+   * physical layout selected at run time, and records carry no layout, so the
+   * defaults are written for the S Layout (select it in Studio). With the L
+   * Layout selected on S hardware, these positions are keys the S size does not
+   * have (L 0/1 number row, L 23/24 outer columns), so the combos never fire
+   * instead of firing on other keys. Layer masks are bit masks of layer numbers.
    */
 
-  /* Layer 3: V + B (BLE output + next BT profile) clears the current BT profile. */
+  /* Layer 3: V + B (S 23/24: BLE output + next BT profile) clears the current BT profile. */
   bt_clear: bt_clear {
     compatible = "sekigon,dynamic-combo-slot";
     slot-index = <0>;
     target-role = "keyboard-left";
-    default-key-positions = <42 43>;
+    default-key-positions = <23 24>;
     default-timeout-ms = <50>;
     default-layer-mask = <0x8>;
     default-binding = <&bt BT_CLR>;
     default-release-mode = <0>;
   };
 
-  /* Layers 0 and 1: Q + W is Esc (top left, like a 109 keyboard). */
+  /* Layers 0 and 1: Q + W (S 0/1) is Esc (top left, like a 109 keyboard). */
   combo_esc: combo_esc {
     compatible = "sekigon,dynamic-combo-slot";
     slot-index = <1>;
     target-role = "keyboard-left";
-    default-key-positions = <13 14>;
+    default-key-positions = <0 1>;
     default-timeout-ms = <40>;
     default-layer-mask = <0x3>;
     default-binding = <&kp ESC>;

@@ -85,9 +85,13 @@ S に無い位置は `&trans` です（S との対応は `torabo_tsuki_lp_layout
 | 2 Symbol | 左親指の Space を長押し      | 数字と記号                                                                     |
 | 3 Nav    | 右親指の Enter を長押し      | 矢印、Home／End、PgUp／PgDn、F1〜F12、音量、接続の切り替え                     |
 
-- 英数・かなの親指は、長押しすると Shift です。
-- コンボ（dynamic-combo）: Q+W で Esc（layer 0・1）、layer 3 の V+B で今の BT ペアリングを消去。
-  位置は L 配列の番号です。Studio で物理配列を S にしている場合は、Studio のコンボ設定で位置を直してください。
+- 英数・かなの親指は、長押しすると Shift です（どちらも左 Shift。右 Shift では記号の変換が効かないため）。
+- コンボ（dynamic-combo）: Q+W で Esc（layer 0・1）、layer 3 の V+B で今の BT ペアリングを消去
+  （BT 消去は BLE／USB のとき右手側が処理します。2.4GHz のときは働きません）。
+  **コンボを使うには、nemu-link Studio で物理配列を「S Layout」にしてください。**
+  コンボの位置は、そのとき選んでいる物理配列の番号で比べられ、既定値は S の番号（Q+W＝0・1、V+B＝23・24）で書いています。
+  「L Layout」のままだと、この番号は S サイズに無いキー（数字の段と外側の列）になるので、コンボは働きません（別のキーで誤って働くことはありません）。
+- 左のミニトラックパッドはスクロール専用です。タップのクリック（BTN_0〜2）は受け取る側（右手側とドングル）で捨てています。
 - 自動マウスレイヤーはトラックボールだけで有効、timeout 700ms、delay 300ms が既定値です。
 - Studio でキーマップや設定を保存したことがある場合は、保存済みの内容がファームの既定より優先されます。
 
@@ -140,6 +144,7 @@ C は clang-format、YAML / JSON / Markdown は Prettier で整形します。
 左右の `.conf` と `config/keymap.keymap` の接続モードまわりの変更を加えたものです。
 `modules/`、`Kconfig` はこのリポジトリで書いたものです。
 zmk-layout-shift は west でビルド時に取得する外部モジュール（MIT License）で、このリポジトリには含みません。
+ファームウェアに含まれるので、Actions の成果物（ZIP）にその LICENSE を `LICENSE-zmk-layout-shift.txt` として同梱しています。
 
 上流と同じく [GNU General Public License v3.0](LICENSE) で配布します。
 `.github/workflows/build-firmware.yml` は zmkfirmware/zmk の `build-user-config.yml` を元にしています。
