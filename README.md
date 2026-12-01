@@ -33,8 +33,9 @@ snippet の一覧は [snippets/README.md](snippets/README.md) を参照してく
 左右は電源を入れると nemu-link の 2.4GHz モードで起動し、それぞれドングルとつながります
 （`CONFIG_ZMK_NEMU_LINK_BOOT_ESB=y`）。
 
-- **BLE / 2.4GHz の切り替え**: layer 3（右親指の `&lt 3 ENTER` を押している間）で、
-  `&out OUT_USB` の真下（layer 0 の左 Alt の位置）を押すと `&nl_mode 2` で BLE と 2.4GHz を切り替えます。
+- **BLE / 2.4GHz の切り替え**: layer 3（右親指の Enter を長押ししている間）で、
+  `&out OUT_USB` の真下（layer 0 の左 Alt の位置）を**2 回続けて**押すと `&nl_mode 2` で BLE と 2.4GHz を切り替えます
+  （dynamic-tap-dance の `td_nl_mode`。1 回だけでは何もしません）。
   2.4GHz 中はドングルが、BLE 中は右手側が、左右両方をまとめて切り替えます。
 - **起動時の自動 BLE フォールバック**: 電源投入から 10 秒以内にドングルとの 2.4GHz リンクが
   一度もつながらなかった半分は、自動で BLE モードに切り替わります。左右は別々に判断します。
@@ -72,6 +73,37 @@ snippet の一覧は [snippets/README.md](snippets/README.md) を参照してく
 固定を動かすときは、上流の `src/link/link_esb.c` の `zmk_nemu_link_debug_state()` と
 `include/zmk/nemu_link/link.h` の phase の定義を読み、`boot_fallback.c` のビットの読み方が合っているか確認し直してください。
 
+## キーマップ
+
+[config/keymap.keymap](config/keymap.keymap) は S サイズ（44 キー）向けです。ファイルは L 配列（66 キー）の順で書き、
+S に無い位置は `&trans` です（S との対応は `torabo_tsuki_lp_layouts.dtsi` の `position_map_s_1`）。
+
+| レイヤー | 入り方                       | 中身                                                                           |
+| -------- | ---------------------------- | ------------------------------------------------------------------------------ |
+| 0 Base   | いつも                       | QWERTY。親指は BS／Space／英数（LANG2）｜かな（LANG1）／Enter／BS              |
+| 1 Mouse  | トラックボールを動かすと自動 | F・J 左クリック、D・K 右クリック、L 中クリック、H 戻る、`;` 長押しでスクロール |
+| 2 Symbol | 左親指の Space を長押し      | 数字と記号                                                                     |
+| 3 Nav    | 右親指の Enter を長押し      | 矢印、Home／End、PgUp／PgDn、F1〜F12、音量、接続の切り替え                     |
+
+- 英数・かなの親指は、長押しすると Shift です。
+- コンボ（dynamic-combo）: Q+W で Esc（layer 0・1）、layer 3 の V+B で今の BT ペアリングを消去。
+  位置は L 配列の番号です。Studio で物理配列を S にしている場合は、Studio のコンボ設定で位置を直してください。
+- 自動マウスレイヤーはトラックボールだけで有効、timeout 700ms、delay 300ms が既定値です。
+- Studio でキーマップや設定を保存したことがある場合は、保存済みの内容がファームの既定より優先されます。
+
+### US 配列の名前どおりに記号を出す（zmk-layout-shift）
+
+PC 側のキーボード設定が日本語（JIS／109）のままでも、`&kp AT` で `@`、`&kp COLON` で `:` のように、
+US 配列のキー名どおりの記号が出ます。[kot149/zmk-layout-shift](https://github.com/kot149/zmk-layout-shift)（MIT）を使っています。
+
+- keymap の先頭で `&kp` の `compatible` だけを layout-shift の key press に差し替えています。
+  ノード名は `key_press` のままなので、Studio で選んだ Key Press、`&mt`／`&lt`、コンボ、タップダンスもすべて変換されます。
+- 変換は起動時にオンになります（[modules/layout-shift-default-on](modules/layout-shift-default-on)。モジュールは起動時に全マップ off のため）。
+  layer 3 の `/` の位置（`&tog_jis`）で、次にリセットするまでオフにできます（US 配列の PC につなぐとき）。状態は保存しません。
+- 変換しないで送る `&kp_raw` もあります（半角/全角は JIS では `GRAVE` の位置なので `&kp_raw GRAVE`）。
+- [config/west.yml](config/west.yml) で zmk-layout-shift を固定しています。
+  `layout-shift-default-on` はモジュール内部の `layout_shift_map_update()` を呼ぶので、固定を動かすときはその関数を確認してください。
+
 ## ZMK の版
 
 [config/west.yml](config/west.yml) の `zmk` は
@@ -107,6 +139,7 @@ C は clang-format、YAML / JSON / Markdown は Prettier で整形します。
 から取り込み、インデントの整形、`build.yaml` の構成の絞り込み、`config/west.yml` の `zmk` の参照先の変更、
 左右の `.conf` と `config/keymap.keymap` の接続モードまわりの変更を加えたものです。
 `modules/`、`Kconfig` はこのリポジトリで書いたものです。
+zmk-layout-shift は west でビルド時に取得する外部モジュール（MIT License）で、このリポジトリには含みません。
 
 上流と同じく [GNU General Public License v3.0](LICENSE) で配布します。
 `.github/workflows/build-firmware.yml` は zmkfirmware/zmk の `build-user-config.yml` を元にしています。
