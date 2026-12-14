@@ -99,11 +99,12 @@ S に無い位置は `&trans` です（S との対応は `torabo_tsuki_lp_layout
 
 settings_reset を書いて、保存済みの内容を消してから書き換えます。
 古いコンボの記録が残っていると、別のキーで BLE のペアリングが消えることがあるためです。
-リセットすると、保存済みのキーマップ、コンボ、BLE のペアリング、nemu-link の鍵がすべて消えます。
+リセットすると、保存済みのキーマップ、コンボ、タップダンス、input processor の設定、BLE のペアリングが消えます。
+nemu-link の鍵、address、channel は別の領域にあるので、ふつうは残ります（ソースコードから確認したもので、実機では未確認です）。
 
 1. リセット用を書き込む。ドングル（ボタンを押しながら挿すとブートローダーに入る）には `torabo_tsuki_lp_nemu_link_dongle_settings_reset.uf2`、左右にはそれぞれ `torabo_tsuki_lp_settings_reset.uf2`。
 2. 通常のファームを、ドングル（`torabo_tsuki_lp_nemu_link_dongle_right_trackball.uf2`）、右手側（`torabo_tsuki_lp_right_central_nemu_link.uf2`）、左手側（`torabo_tsuki_lp_left_peripheral_nemu_link.uf2`）の順に書き込む。
-3. nemu-link Studio（Chrome／Edge）の「nemu-link管理」タブで鍵を登録し直す。鍵の backup が無ければ「鍵とaddressを生成してbackup」、次に「USB機器を複数選択・接続」で 3 台をつなぎ、「鍵/addressを登録」を押して、3 台を挿し直す。
+3. 3 台を挿し直し（左右は電源を入れ直す）、2.4GHz でつながれば次の手順へ進む。つながらないときだけ、nemu-link Studio（Chrome／Edge）の「nemu-link管理」タブで鍵を登録し直す。鍵の backup が無ければ「鍵とaddressを生成してbackup」、次に「USB機器を複数選択・接続」で 3 台をつなぎ、「鍵/addressを登録」を押して、3 台を挿し直す。
 4. ドングルを Studio につないで、物理配列を「S Layout」にして保存する。
 5. コンボの slot 0（BT 消去）が V と B（S の 23・24）でレイヤー 3、slot 1（Esc）が Q と W（S の 0・1）でレイヤー 0 と 1 になっていることを確かめる。記号がキー名どおりに出ること（Shift+2 で `@` など）も確かめる。
 6. BLE を使う場合は、layer 3 の左 Alt の位置のキー（2.4GHz／BLE 切替）を 2 回続けて押して BLE に切り替え、PC とペアリングし直す。右手側だけを USB でつないだ Studio でも、物理配列が S Layout になっていることを確かめる。なっていなければ S Layout にして保存する。
