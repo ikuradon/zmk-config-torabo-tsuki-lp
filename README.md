@@ -106,7 +106,7 @@ settings_reset を書いて、保存済みの内容を消してから書き換�
 3. nemu-link Studio（Chrome／Edge）の「nemu-link管理」タブで鍵を登録し直す。鍵の backup が無ければ「鍵とaddressを生成してbackup」、次に「USB機器を複数選択・接続」で 3 台をつなぎ、「鍵/addressを登録」を押して、3 台を挿し直す。
 4. ドングルを Studio につないで、物理配列を「S Layout」にして保存する。
 5. コンボの slot 0（BT 消去）が V と B（S の 23・24）でレイヤー 3、slot 1（Esc）が Q と W（S の 0・1）でレイヤー 0 と 1 になっていることを確かめる。記号がキー名どおりに出ること（Shift+2 で `@` など）も確かめる。
-6. BLE を使う場合は、layer 3 の切替キーを 2 回続けて押して BLE に切り替え、PC とペアリングし直す。右手側だけを USB でつないだ Studio でも、物理配列が S Layout になっていることを確かめる。
+6. BLE を使う場合は、layer 3 の左 Alt の位置のキー（2.4GHz／BLE 切替）を 2 回続けて押して BLE に切り替え、PC とペアリングし直す。右手側だけを USB でつないだ Studio でも、物理配列が S Layout になっていることを確かめる。なっていなければ S Layout にして保存する。
 
 ### US 配列の名前どおりに記号を出す（zmk-layout-shift）
 
