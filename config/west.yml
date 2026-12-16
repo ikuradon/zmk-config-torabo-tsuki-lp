@@ -11,7 +11,7 @@ manifest:
     # ikuradon/zmk's track-nemu-link workflow refreshes this branch weekly.
     - name: zmk
       url: https://github.com/ikuradon/zmk
-      revision: nemu-link
+      revision: e8946178e4328b3bc056358fdb226a0b6e21a9c4
       import: app/west.yml
     # Pinned: modules/nemu-link-boot-fallback reads zmk_nemu_link_debug_state()
     # bits as laid out at this commit (zmk-v0.4 branch). Before moving the pin,
